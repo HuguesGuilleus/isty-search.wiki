@@ -1,48 +1,29 @@
-Les bases de données de l'aspirateur de site (_crawler_). Comme index, on utilise le hachage de l'URL par la fonction sha256.
+# Les bases de données de l'aspirateur de site (_crawler_).
 
-# Fichiers
-
-Cette base de données est un ensemble de fichiers cohérent dans un même répertoire:
+Pour indexer les objets (page HTML, robots.txt, erreur, page à indexer...), on utilise le hachage de l'URL par la fonction sha256. Cette base de données est un ensemble de fichiers cohérent dans un même répertoire:
 
 - `urls.txt`: C'est la liste des URL rencontrées séparées par un retour à la ligne `\n`, (pas de commentaire ni de ligne vide).
-- `file-nnn.gz`: Ils contiennent des tronçons consécutifs de données encodées avec _gob_ en compressées avec _gzip_.
+- `file-0.gz`: Ils contiennent des tronçons consécutifs de données encodées avec _gob_ en compressées avec _gzip_.
 - `urls.meta`: Ce fichier contient les clés et des métadonnées associées dans le type de fichier cité juste au-dessus. Il est constitué d'enregistrements les un à la suite des autres. Si plusieurs enregistrements ont la même clé, alors c'est la valeur du dernier qui est la bonne; cela permet d'ajouter les enregistrements à la suite dans le fichier sans besoin de savoir s'ils sont déjà présents et sans impacte avec les autres enregistrements.
 
-# Enregistrement
+## Enregistrement
 
-Note: Les entiers sont en gros boutisme.
+Les entiers sont en gros boutisme.
+
+### Grammaire
 
 ```ebnf
-/* Un enregistrement est sur 576 bits */
-urlsMeta = [ enregistrement ]
-enregistrement = cle:sha256 valeur .
-valeur = rien | redirection | file | erreur .
-rien        = type:int8(0) 40 * ? 0 ? .
-connu       = type:int8(1) 40 * ? 0 ? .
+urlsMeta = [ cle:sha256 valeur ] .
+valeur = rien | connue | redirection | file | erreur .
+rien        = type:int8(0) .
+connu       = type:int8(1) .
 redirection = type:int8(2) time:int56 cle:sha256 .
 fichier     = typeFichier  time:int56 position:int64 longueur:int32 hash:sha256[96..256] .
-erreur      = typeErreur   time:int56 1 * ? 0 ? .
+erreur      = typeErreur   time:int56 .
 
-typeFichier = int8(3...127)
-typeErreur  = int8(128...255)
+typeFichier = int8(3...127) .
+typeErreur  = int8(128...255) .
 ```
-
-Représentation en octets
-
-```txt
-0 ... 31  32       33 ... 40  41 ... 48  49 ... 52  53 ... 72  (position)
-------32  ------1  --------7  --------8  --------4  -------20  (longueur)
-<--32-->  <--1-->  <---7--->  <---8--->  <---4--->  <--20--->  (longueur)
-clé_____  0______  000000000  000000000  000000000  000000000  // rien
-clé_____  1______  000000000  000000000  000000000  000000000  // connu
-clé_____  2______  instant__  hash_____  _________  _________  // redirection
-clé_____  fichier  instant__  position_  longueur_  hash[12:]  // fichier
-clé_____  erreur_  000000000  000000000  000000000  000000000  // erreur
-```
-
-# Constante
-
-## Fichier
 
 | code | Type du fichier |
 | ---: | :-------------- |
@@ -52,8 +33,47 @@ clé_____  erreur_  000000000  000000000  000000000  000000000  // erreur
 |    6 | Sitemap         |
 |    7 | Favicon         |
 
-## Erreur
+| code | Type d'erreur |
+| ---: | :------------ |
+|  128 | Réseau        |
+|  129 | Chargement    |
+|  130 | Filtre URL    |
+|  131 | Filtre Page   |
 
-| code | Type du fichier |
-| ---: | :-------------- |
-|  128 | Réseau          |
+### Représentation en octets
+
+```txt
+0 ... 31  32       33 ... 39  40 ... 47  48 ... 51  52 ..... 71  (position)
+<--32-->  <--1-->  <---7--->  <---8--->  <---4--->  <---20---->  (longueur)
+clé_____  0______                                                // rien
+clé_____  1______                                                // connu
+clé_____  2______  instant__  hash_____  _________  ___________  // redirection
+clé_____  fichier  instant__  position_  longueur_  hash[12:32]  // fichier
+clé_____  erreur_  instant__                                     // erreur
+```
+
+### Choix de la taille variable
+
+Nous avons choisi d'avoir des enregistrements de taille variable, afin d'éviter que des morceaux ne soit pas utilisé. Pour faire ce choix, nous avons implémenté deux versions, une où les enregistrements ont une taille fixe (présente dans les fichiers de test), et une autre ou les enregistrements ont une taille variable. Puis nous avons effectué des mesures (fonction `BenchmarkMetavalue`):
+
+| Version   |             Taille |               Temps |
+| :-------- | -----------------: | ------------------: |
+| Élastique | 3 399 709 o (100%) | 5 775 882 ns (100%) |
+| Fixe      | 5 588 424 o (164%) | 5 548 608 ns ( 96%) |
+
+Nous avons choisi comme répartition des types d'enregistrement, des données issues d'une première aspiration du site de l'université (UVSQ):
+
+| Type    | Nombre |
+| :------ | -----: |
+| Fichier | 11 228 |
+| Erreur  | 57 208 |
+| Connue  |  9 181 |
+
+Environnement de test:
+
+```txt
+goos: linux
+goarch: amd64
+pkg: github.com/HuguesGuilleus/isty-search/crawler/database
+cpu: 11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz
+```
