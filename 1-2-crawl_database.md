@@ -39,6 +39,8 @@ typeErreur  = int8(128...255) .
 |  129 | Chargement    |
 |  130 | Filtre URL    |
 |  131 | Filtre Page   |
+|  132 | Robots        |
+|  133 | No index      |
 
 ### Représentation en octets
 
