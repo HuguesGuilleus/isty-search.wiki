@@ -1,0 +1,55 @@
+\section{Aspirateur}
+\subsection{Généralités}
+\begin{frame}\tit\pause
+	\begin{itemize}
+		\item /robots.txt
+		\item Filtre par URL et par page
+		\item Pas de quotas
+		\item HTML extrait dans une structure
+	\end{itemize}
+\end{frame}
+
+\subsection{Base de données}
+\begin{frame}\tit\pause
+	\begin{itemize}
+		\item Identifiant: Hash de l'URL
+		~\\
+		\item Première version:
+		\begin{itemize}
+			\item Liste d'URL (urls.txt)
+			\item Liste de hash connue
+			\item un fichier par objet téléchargé
+		\end{itemize}
+		~\\
+		\item Deuxième version:
+		\begin{itemize}
+			\item Liste d'URL (urls.txt)
+			\item Liste Hash et Métadonnées (urls.meta)
+			\item Liste d'objets téléchargés (file-0.gz)
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]\tit
+	\tiny{\begin{verbatim}
+0 ... 31  32       33 ... 39  40 ... 47  48 ... 51  52 ..... 71  (position)
+<--32-->  <--1-->  <---7--->  <---8--->  <---4--->  <---20---->  (longueur)
+clé_____  0______                                                // rien
+clé_____  1______                                                // connu
+clé_____  2______  instant__  hash_____  _________  ___________  // redirection
+clé_____  fichier  instant__  position_  longueur_  hash[12:32]  // fichier
+clé_____  erreur_  instant__                                     // erreur
+\end{verbatim}}
+\textit{La position et la longueur sont exprimées en octet.}
+\end{frame}
+
+\subsection{Fonctionnement}
+\begin{frame}\tit
+	\pause
+	Contraintes:
+	\begin{itemize}
+		\item Téléchargement concurent
+		\item Temps d'attentes
+		\item Arrêt et reprise
+	\end{itemize}
+\end{frame}

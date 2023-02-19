@@ -1,10 +1,12 @@
 # Les bases de données de l'aspirateur de site (_crawler_).
 
-Pour indexer les objets (page HTML, robots.txt, erreur, page à indexer...), on utilise le hachage de l'URL par la fonction sha256. Cette base de données est un ensemble de fichiers cohérent dans un même répertoire:
+Pour indexer les objets (page HTML, robots.txt, erreur, page à indexer...), on utilise le hachage de l'URL par la fonction sha256.
+
+Cette base de données est un ensemble de fichiers cohérent dans un même répertoire:
 
 - `urls.txt`: C'est la liste des URL rencontrées séparées par un retour à la ligne `\n`, (pas de commentaire ni de ligne vide).
-- `file-0.gz`: Ils contiennent des tronçons consécutifs de données encodées avec _gob_ en compressées avec _gzip_.
-- `urls.meta`: Ce fichier contient les clés et des métadonnées associées dans le type de fichier cité juste au-dessus. Il est constitué d'enregistrements les un à la suite des autres. Si plusieurs enregistrements ont la même clé, alors c'est la valeur du dernier qui est la bonne; cela permet d'ajouter les enregistrements à la suite dans le fichier sans besoin de savoir s'ils sont déjà présents et sans impacte avec les autres enregistrements.
+- `file-0.gz`: Ils contiennent des tronçons consécutifs de données encodées avec _gob_ en compressées avec _zlib_.
+- `urls.meta`: Ce fichier contient les clés et des métadonnées associées dans le type de fichier cité juste au-dessus. Il est constitué d'enregistrements les un à la suite des autres. Si plusieurs enregistrements ont la même clé, alors c'est la valeur du dernier qui est la bonne; cela permet d'ajouter les enregistrements à la suite dans le fichier sans besoin de savoir s'ils sont déjà présent et sans impacte avec les autres enregistrements.
 
 ## Enregistrement
 
@@ -53,6 +55,8 @@ clé_____  2______  instant__  hash_____  _________  ___________  // redirection
 clé_____  fichier  instant__  position_  longueur_  hash[12:32]  // fichier
 clé_____  erreur_  instant__                                     // erreur
 ```
+
+*Note: La position et la longueur sont exprimées en octet.*
 
 ### Choix de la taille variable
 
