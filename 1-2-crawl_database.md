@@ -2,11 +2,13 @@
 
 Pour indexer les objets (page HTML, robots.txt, erreur, page à indexer...), on utilise le hachage de l'URL par la fonction sha256.
 
+## Fichiers
+
 Cette base de données est un ensemble de fichiers cohérent dans un même répertoire:
 
 - `urls.txt`: C'est la liste des URL rencontrées séparées par un retour à la ligne `\n`, (pas de commentaire ni de ligne vide).
 - `file-0.gz`: Ils contiennent des tronçons consécutifs de données encodées avec _gob_ en compressées avec _zlib_.
-- `urls.meta`: Ce fichier contient les clés et des métadonnées associées dans le type de fichier cité juste au-dessus. Il est constitué d'enregistrements les un à la suite des autres. Si plusieurs enregistrements ont la même clé, alors c'est la valeur du dernier qui est la bonne; cela permet d'ajouter les enregistrements à la suite dans le fichier sans besoin de savoir s'ils sont déjà présent et sans impacte avec les autres enregistrements.
+- `urls.meta`: Ce fichier contient les clés et des métadonnées associées dans le type de fichier cité juste au-dessus. Il est constitué d'enregistrements les un à la suite des autres. Si plusieurs enregistrements ont la même clé, alors c'est la valeur du dernier qui est la bonne; cela permet d'ajouter les enregistrements à la suite dans le fichier sans besoin de savoir s'ils sont déjà présents et sans impacte avec les autres enregistrements.
 
 ## Enregistrement
 
@@ -44,7 +46,7 @@ typeErreur  = int8(128...255) .
 |  132 | Robots        |
 |  133 | No index      |
 
-### Représentation en octets
+### Représentation
 
 ```txt
 0 ... 31  32       33 ... 39  40 ... 47  48 ... 51  52 ..... 71  (position)
@@ -60,7 +62,7 @@ clé_____  erreur_  instant__                                     // erreur
 
 ### Choix de la taille variable
 
-Nous avons choisi d'avoir des enregistrements de taille variable, afin d'éviter que des morceaux ne soit pas utilisé. Pour faire ce choix, nous avons implémenté deux versions, une où les enregistrements ont une taille fixe (présente dans les fichiers de test), et une autre ou les enregistrements ont une taille variable. Puis nous avons effectué des mesures (fonction `BenchmarkMetavalue`):
+Nous avons choisi d'avoir des enregistrements de taille variable, afin d'éviter que des morceaux ne soient pas utilisés. Pour faire ce choix, nous avons implémenté deux versions, une où les enregistrements ont une taille fixe (présente dans les fichiers de test), et une autre ou les enregistrements ont une taille variable. Puis nous avons effectué des mesures (fonction `BenchmarkMetavalue`):
 
 | Version   |             Taille |               Temps |
 | :-------- | -----------------: | ------------------: |

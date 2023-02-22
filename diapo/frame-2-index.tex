@@ -1,0 +1,37 @@
+\section{Indexation}
+
+\subsection{Traitement}
+\begin{frame}\tit
+	Exécutée par l'aspirateur pour chaque page de la DB.
+	Affichage d'une barre lors des traitement.
+	\pause
+	\begin{itemize}
+		\item Index inversé (mot => [page14, page36...])
+		\item Liens (pour PageRank)
+		\item (Compteur de page)
+		\item Compteur d'occurence d'un mot du corpus
+	\end{itemize}
+\end{frame}
+
+\begin{frame}\tit
+	Exécutée par l'aspirateur pour chaque page de la DB
+	\pause
+	\begin{itemize}
+		\item Index inversé (mot => [page14, page36...])
+		\item Liens (pour PageRank)
+		\item (Compteur de page)
+		\item Compteur d'occurence d'un mot du corpus
+	\end{itemize}
+\end{frame}
+
+\subsection{Base de donnée}
+\begin{frame}[fragile]\tit
+	\tiny{\begin{verbatim}
+		fichier := { enregistrement } .
+		enregistrement := clé:sha256 len:int32 données:[len]byte .
+
+		données := float32 . // score
+		données := { page:sha256 coefficient:int32 } . // index inversé
+\end{verbatim}}
+\textit{La position et la longueur sont exprimées en octet.}
+\end{frame}
